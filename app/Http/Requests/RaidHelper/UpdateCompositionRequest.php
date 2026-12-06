@@ -20,7 +20,7 @@ class UpdateCompositionRequest extends RaidHelperWebhookRequest
     public function rules(): array
     {
         return [
-            'id' => ['required', 'string', 'exists:events,raid_helper_event_id'],
+            'id' => ['required', 'string'],
             'title' => ['required', 'string'],
             'editPermissions' => ['required', 'string', 'in:managers,everyone'],
             'showRoles' => ['required', 'boolean'],

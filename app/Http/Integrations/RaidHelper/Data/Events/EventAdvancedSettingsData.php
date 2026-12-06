@@ -2,11 +2,13 @@
 
 namespace App\Http\Integrations\RaidHelper\Data\Events;
 
+use App\Http\Integrations\RaidHelper\Data\Casts\DeadlineHoursCast;
 use Spatie\LaravelData\Attributes\Validation\BooleanType;
 use Spatie\LaravelData\Attributes\Validation\IntegerType;
 use Spatie\LaravelData\Attributes\Validation\Min;
 use Spatie\LaravelData\Attributes\Validation\Nullable;
 use Spatie\LaravelData\Attributes\Validation\StringType;
+use Spatie\LaravelData\Attributes\WithCast;
 use Spatie\LaravelData\Data;
 
 class EventAdvancedSettingsData extends Data
@@ -17,7 +19,7 @@ class EventAdvancedSettingsData extends Data
         public readonly ?int $duration = null,
 
         /** @var int|null The deadline in hours before the event */
-        #[Nullable, IntegerType, Min(0)]
+        #[Nullable, IntegerType, Min(0), WithCast(DeadlineHoursCast::class)]
         public readonly ?int $deadline = null,
 
         /** @var int|null The maximum amount of active sign-ups */

@@ -57,8 +57,10 @@ class UpdateCompositionControllerTest extends TestCase
     }
 
     #[Test]
-    public function it_returns_400_when_request_contains_an_unknown_top_level_field(): void
+    public function it_still_processes_a_comp_when_raid_helper_adds_unknown_keys(): void
     {
+        Event::factory()->create(['raid_helper_event_id' => 'comp-111']);
+
         $body = array_merge($this->minimalCompBody(), ['unknownField' => 'value']);
 
         $response = $this->postJson(
@@ -67,8 +69,8 @@ class UpdateCompositionControllerTest extends TestCase
             ['Authorization' => 'test-secret'],
         );
 
-        $response->assertStatus(400);
-        Bus::assertNotDispatched(SyncComposition::class);
+        $response->assertStatus(202);
+        Bus::assertDispatched(SyncComposition::class);
     }
 
     #[Test]
@@ -103,8 +105,9 @@ class UpdateCompositionControllerTest extends TestCase
         Bus::assertNotDispatched(SyncComposition::class);
     }
 
+    #[Group('error-handling')]
     #[Test]
-    public function it_returns_400_when_id_does_not_exist_in_the_database(): void
+    public function it_returns_202_for_a_comp_whose_event_is_not_tracked(): void
     {
         $response = $this->postJson(
             '/api/raidhelper/comp-update',
@@ -112,7 +115,19 @@ class UpdateCompositionControllerTest extends TestCase
             ['Authorization' => 'test-secret'],
         );
 
-        $response->assertStatus(400);
+        $response->assertStatus(202);
+    }
+
+    #[Group('error-handling')]
+    #[Test]
+    public function it_does_not_dispatch_sync_composition_for_a_comp_whose_event_is_not_tracked(): void
+    {
+        $this->postJson(
+            '/api/raidhelper/comp-update',
+            $this->minimalCompBody(),
+            ['Authorization' => 'test-secret'],
+        );
+
         Bus::assertNotDispatched(SyncComposition::class);
     }
 

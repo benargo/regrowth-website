@@ -3,6 +3,7 @@
 namespace App\Http\Requests\RaidHelper;
 
 use Illuminate\Support\Collection;
+use Illuminate\Validation\Rule;
 
 class EventWebhookRequest extends RaidHelperWebhookRequest
 {
@@ -14,7 +15,7 @@ class EventWebhookRequest extends RaidHelperWebhookRequest
             ->mapWithKeys(fn ($key) => [$key => []]);
     }
 
-    /** @return array<string, array<int, string>> */
+    /** @return array<string, array<int, mixed>> */
     public function rules(): array
     {
         return [
@@ -86,7 +87,7 @@ class EventWebhookRequest extends RaidHelperWebhookRequest
             // advancedSettings
             'advancedSettings' => ['nullable', 'array'],
             'advancedSettings.duration' => ['nullable', 'integer', 'min:0'],
-            'advancedSettings.deadline' => ['nullable', 'integer', 'min:0'],
+            'advancedSettings.deadline' => ['nullable', Rule::anyOf([['string'], ['integer', 'min:0']])],
             'advancedSettings.limit' => ['nullable', 'integer', 'min:0'],
             'advancedSettings.lockAtLimit' => ['nullable', 'boolean'],
             'advancedSettings.limitPerUser' => ['nullable', 'integer', 'min:0'],

@@ -3,7 +3,6 @@
 namespace Tests\Unit\Http\Requests\RaidHelper;
 
 use App\Http\Requests\RaidHelper\UpdateCompositionRequest;
-use App\Models\Event;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\Log;
@@ -19,19 +18,8 @@ class UpdateCompositionRequestTest extends TestCase
     use RefreshDatabase;
 
     #[Test]
-    public function it_includes_an_exists_rule_for_id(): void
-    {
-        $rules = $this->makeRequest()->rules();
-
-        $this->assertArrayHasKey('id', $rules);
-        $this->assertContains('exists:events,raid_helper_event_id', $rules['id']);
-    }
-
-    #[Test]
     public function it_passes_validation_with_a_valid_payload(): void
     {
-        Event::factory()->create(['raid_helper_event_id' => 'comp-111']);
-
         $validator = $this->validate($this->minimalCompBody());
 
         $this->assertTrue($validator->passes(), implode(' ', $validator->errors()->all()));
@@ -50,19 +38,8 @@ class UpdateCompositionRequestTest extends TestCase
     }
 
     #[Test]
-    public function it_fails_validation_when_id_does_not_exist_in_the_database(): void
-    {
-        $validator = $this->validate($this->minimalCompBody());
-
-        $this->assertTrue($validator->fails());
-        $this->assertArrayHasKey('id', $validator->errors()->toArray());
-    }
-
-    #[Test]
     public function it_fails_validation_when_a_required_composition_field_is_missing(): void
     {
-        Event::factory()->create(['raid_helper_event_id' => 'comp-111']);
-
         $body = $this->minimalCompBody();
         unset($body['title']);
 
@@ -104,8 +81,6 @@ class UpdateCompositionRequestTest extends TestCase
     #[Test]
     public function it_passes_validation_when_slot_is_confirmed_is_a_valid_signup_status(): void
     {
-        Event::factory()->create(['raid_helper_event_id' => 'comp-111']);
-
         foreach (['confirmed', 'unconfirmed', 'cancelled'] as $value) {
             $body = $this->minimalCompBody();
             $body['slots'] = [$this->minimalSlot(['isConfirmed' => $value])];
@@ -119,8 +94,6 @@ class UpdateCompositionRequestTest extends TestCase
     #[Test]
     public function it_fails_validation_when_slot_is_confirmed_is_an_invalid_value(): void
     {
-        Event::factory()->create(['raid_helper_event_id' => 'comp-111']);
-
         $body = $this->minimalCompBody();
         $body['slots'] = [$this->minimalSlot(['isConfirmed' => 'bogus'])];
 
@@ -133,8 +106,6 @@ class UpdateCompositionRequestTest extends TestCase
     #[Test]
     public function it_fails_validation_when_slot_is_confirmed_is_a_boolean(): void
     {
-        Event::factory()->create(['raid_helper_event_id' => 'comp-111']);
-
         $body = $this->minimalCompBody();
         $body['slots'] = [$this->minimalSlot(['isConfirmed' => true])];
 

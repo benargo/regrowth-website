@@ -70,6 +70,44 @@ class SyncEventControllerTest extends TestCase
         Bus::assertNotDispatched(SyncEvent::class);
     }
 
+    #[Group('error-handling')]
+    #[Test]
+    #[DataProvider('currentDeadlineCases')]
+    public function it_stores_a_numeric_deadline_as_hours(string $url, string|int $deadline, int $expected): void
+    {
+        $body = array_merge($this->eventBody, ['advancedSettings' => ['deadline' => $deadline]]);
+
+        $this->postJson($url, $body, ['Authorization' => 'test_webhook_key'])->assertStatus(202);
+
+        Bus::assertDispatchedTimes(SyncEvent::class, 1);
+        Bus::assertDispatched(SyncEvent::class, fn (SyncEvent $job): bool => $job->data->advancedSettings?->deadline === $expected);
+    }
+
+    #[Group('error-handling')]
+    #[Test]
+    #[DataProvider('newDeadlineCases')]
+    public function it_accepts_a_deadline_that_is_not_a_bare_number(string $url, string $deadline, ?int $expected): void
+    {
+        $body = array_merge($this->eventBody, ['advancedSettings' => ['deadline' => $deadline]]);
+
+        $this->postJson($url, $body, ['Authorization' => 'test_webhook_key'])->assertStatus(202);
+
+        Bus::assertDispatchedTimes(SyncEvent::class, 1);
+        Bus::assertDispatched(SyncEvent::class, fn (SyncEvent $job): bool => $job->data->advancedSettings?->deadline === $expected);
+    }
+
+    #[Group('error-handling')]
+    #[Test]
+    #[DataProvider('eventEndpoints')]
+    public function it_rejects_a_deadline_that_is_not_a_string_or_integer(string $url): void
+    {
+        $body = array_merge($this->eventBody, ['advancedSettings' => ['deadline' => ['5d']]]);
+
+        $this->postJson($url, $body, ['Authorization' => 'test_webhook_key'])->assertStatus(400);
+
+        Bus::assertNotDispatched(SyncEvent::class);
+    }
+
     /** @return array<string, array{string}> */
     public static function eventEndpoints(): array
     {
@@ -77,5 +115,33 @@ class SyncEventControllerTest extends TestCase
             'event-create' => ['/api/raidhelper/event-create'],
             'event-update' => ['/api/raidhelper/event-update'],
         ];
+    }
+
+    /** @return array<string, array{string, string|int, int}> */
+    public static function currentDeadlineCases(): array
+    {
+        $cases = [];
+
+        foreach (self::eventEndpoints() as $endpoint => [$url]) {
+            foreach (['zero string' => ['0', 0], 'hours string' => ['24', 24], 'json integer' => [24, 24]] as $label => [$sent, $expected]) {
+                $cases["{$endpoint}, {$label}"] = [$url, $sent, $expected];
+            }
+        }
+
+        return $cases;
+    }
+
+    /** @return array<string, array{string, string, int|null}> */
+    public static function newDeadlineCases(): array
+    {
+        $cases = [];
+
+        foreach (self::eventEndpoints() as $endpoint => [$url]) {
+            foreach (['days suffix' => ['5d', 120], 'unrecognised string' => ['soon', null]] as $label => [$sent, $expected]) {
+                $cases["{$endpoint}, {$label}"] = [$url, $sent, $expected];
+            }
+        }
+
+        return $cases;
     }
 }
