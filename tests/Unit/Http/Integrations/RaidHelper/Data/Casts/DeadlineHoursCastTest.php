@@ -52,6 +52,8 @@ class DeadlineHoursCastTest extends TestCase
             'decimal days' => ['1.5d'],
             'negative days' => ['-3d'],
             'overflowing days' => ['99999999999999999999d'],
+            'overflowing hours' => ['99999999999999999999'],
+            'hours one past the maximum' => ['9223372036854775808'],
             'trailing newline' => ["24\n"],
         ];
     }

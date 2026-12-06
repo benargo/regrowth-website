@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\RaidHelper;
 
+use App\Rules\DeadlineFitsInHours;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 
@@ -87,7 +88,7 @@ class EventWebhookRequest extends RaidHelperWebhookRequest
             // advancedSettings
             'advancedSettings' => ['nullable', 'array'],
             'advancedSettings.duration' => ['nullable', 'integer', 'min:0'],
-            'advancedSettings.deadline' => ['nullable', Rule::anyOf([['string'], ['integer', 'min:0']])],
+            'advancedSettings.deadline' => ['nullable', Rule::anyOf([['string'], ['integer', 'min:0']]), new DeadlineFitsInHours],
             'advancedSettings.limit' => ['nullable', 'integer', 'min:0'],
             'advancedSettings.lockAtLimit' => ['nullable', 'boolean'],
             'advancedSettings.limitPerUser' => ['nullable', 'integer', 'min:0'],
