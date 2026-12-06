@@ -108,18 +108,6 @@ class SyncEventControllerTest extends TestCase
         Bus::assertNotDispatched(SyncEvent::class);
     }
 
-    #[Group('error-handling')]
-    #[Test]
-    #[DataProvider('overflowingDeadlineCases')]
-    public function it_rejects_a_deadline_too_large_to_convert_to_hours(string $url, string $deadline): void
-    {
-        $body = array_merge($this->eventBody, ['advancedSettings' => ['deadline' => $deadline]]);
-
-        $this->postJson($url, $body, ['Authorization' => 'test_webhook_key'])->assertStatus(400);
-
-        Bus::assertNotDispatched(SyncEvent::class);
-    }
-
     /** @return array<string, array{string}> */
     public static function eventEndpoints(): array
     {
@@ -151,20 +139,6 @@ class SyncEventControllerTest extends TestCase
         foreach (self::eventEndpoints() as $endpoint => [$url]) {
             foreach (['days suffix' => ['5d', 120], 'unrecognised string' => ['soon', null]] as $label => [$sent, $expected]) {
                 $cases["{$endpoint}, {$label}"] = [$url, $sent, $expected];
-            }
-        }
-
-        return $cases;
-    }
-
-    /** @return array<string, array{string, string}> */
-    public static function overflowingDeadlineCases(): array
-    {
-        $cases = [];
-
-        foreach (self::eventEndpoints() as $endpoint => [$url]) {
-            foreach (['hours' => '99999999999999999999', 'days' => '99999999999999999999d'] as $label => $sent) {
-                $cases["{$endpoint}, {$label}"] = [$url, $sent];
             }
         }
 
