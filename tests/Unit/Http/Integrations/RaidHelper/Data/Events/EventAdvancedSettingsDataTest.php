@@ -142,4 +142,16 @@ class EventAdvancedSettingsDataTest extends TestCase
         $this->assertArrayHasKey('show_extra_specs', $array);
         $this->assertArrayHasKey('lower_limit', $array);
     }
+
+    #[Test]
+    public function it_converts_a_day_suffixed_deadline_to_hours(): void
+    {
+        $this->assertSame(72, EventAdvancedSettingsData::from(['deadline' => '3d'])->deadline);
+    }
+
+    #[Test]
+    public function it_keeps_a_null_deadline_as_null(): void
+    {
+        $this->assertNull(EventAdvancedSettingsData::from(['deadline' => null])->deadline);
+    }
 }
